@@ -8,6 +8,7 @@ import (
 	"os"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/nats-io/nats.go"
 
 	"todo_backend/internal/db"
 	"todo_backend/internal/modules/todo"
@@ -49,9 +50,16 @@ func main() {
 		panic(err.Error())
 	}
 
+	nc, err := nats.Connect(os.Getenv("NATS_URL"))
+	if err != nil {
+		slog.Error("could not connect to nats", "err", err.Error())
+		panic(err.Error())
+	}
+	defer nc.Drain()
+
 	app := &application{
 		logger: logger,
-		todos:  todo.New(db.New(pool)),
+		todos:  todo.New(db.New(pool), nc),
 	}
 
 	mux := http.NewServeMux()

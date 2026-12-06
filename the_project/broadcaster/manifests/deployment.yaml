@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-broadcaster
+  namespace: NAMESPACE
+spec:
+  replicas: 6
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: todo-broadcaster
+  template:
+    metadata:
+      labels:
+        app: todo-broadcaster
+    spec:
+      containers:
+        - name: todo-broadcaster
+          image: TODO_APP/BROADCASTER
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 150m, memory: 128Mi}
+          readinessProbe:
+            httpGet:
+              path: /broadcaster/healthz
+              port: 3000
+          env:
+            - name: PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-broadcaster-cm
+                  key: port
+            - name: WEBHOOK_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: todo-broadcaster-cm
+                  key: webhook-url
+            - name: NATS_URL
+              value: "nats://nats.nats.svc.cluster.local:4222"

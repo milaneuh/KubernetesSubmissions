@@ -32,3 +32,10 @@ prometheus-node-exporter:
       memory: 16Mi
     limits:
       memory: 32Mi
+
+extraScrapeConfigs: |
+  - job_name: nats
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - nats-0.nats-headless.nats.svc.cluster.local:7777

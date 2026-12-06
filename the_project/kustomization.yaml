@@ -4,6 +4,10 @@ resources:
   - ./manifests/namespace.yaml
   - ./manifests/service-account.yaml
   - ./manifests/todo-app-persistentvolumeclaim.yaml
+  - ./broadcaster/manifests/config-map.yaml
+  - ./broadcaster/manifests/broadcaster-config.yaml
+  - ./broadcaster/manifests/service.yaml
+  - ./broadcaster/manifests/deployment.yaml
   - ./todo_backend/manifests/config-map.yaml
   - ./todo_backend/manifests/postgres.yaml
   - ./todo_backend/manifests/backend-config.yaml

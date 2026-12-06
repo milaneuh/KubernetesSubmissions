@@ -2,7 +2,11 @@ package todo
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
+
+	"github.com/nats-io/nats.go"
 
 	"todo_backend/internal/db"
 )
@@ -22,10 +26,11 @@ type Todo struct {
 
 type Module struct {
 	queries *db.Queries
+	nc      *nats.Conn
 }
 
-func New(queries *db.Queries) *Module {
-	return &Module{queries: queries}
+func New(queries *db.Queries, nc *nats.Conn) *Module {
+	return &Module{queries: queries, nc: nc}
 }
 
 func (m *Module) CreateTodo(ctx context.Context, todo string) error {
@@ -33,7 +38,12 @@ func (m *Module) CreateTodo(ctx context.Context, todo string) error {
 		return ErrInvalidTodo
 	}
 
-	return m.queries.CreateTodo(ctx, todo)
+	err := m.queries.CreateTodo(ctx, todo)
+	if err != nil {
+		return err
+	}
+
+	return m.publish("todo.create", fmt.Sprintf("todo %q was created.", todo))
 }
 
 func (m *Module) ListTodos(ctx context.Context) ([]Todo, error) {
@@ -56,6 +66,23 @@ func (m *Module) MarkTodoDone(ctx context.Context, id int64) error {
 	}
 	if n == 0 {
 		return ErrTodoNotFound
+	}
+
+	return m.publish("todo.update", fmt.Sprintf("todo %d was marked as done.", id))
+}
+
+type message struct {
+	Text string `json:"text"`
+}
+
+func (m *Module) publish(subject, text string) error {
+	payload, err := json.Marshal(message{Text: text})
+	if err != nil {
+		return fmt.Errorf("marshal message for %s: %w", subject, err)
+	}
+
+	if err := m.nc.Publish(subject, payload); err != nil {
+		return fmt.Errorf("publish to %s: %w", subject, err)
 	}
 	return nil
 }

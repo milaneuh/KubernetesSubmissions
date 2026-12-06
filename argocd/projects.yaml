@@ -53,3 +53,17 @@ spec:
   clusterResourceWhitelist:
     - group: '*'
       kind: '*'
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: nats
+spec:
+  sourceRepos:
+    - https://github.com/milaneuh/KubernetesSubmissions.git
+  destinations:
+    - server: 'https://kubernetes.default.svc'
+      namespace: nats
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'

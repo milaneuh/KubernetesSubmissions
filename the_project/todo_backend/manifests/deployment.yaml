@@ -58,3 +58,5 @@ spec:
                   key: postgres-password
             - name: DATABASE_URL
               value: "postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)?sslmode=disable"
+            - name: NATS_URL
+              value: "nats://nats.nats.svc.cluster.local:4222"
