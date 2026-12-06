@@ -10,3 +10,4 @@ helmCharts:
     releaseName: nats
     namespace: nats
     valuesFile: nats-values.yaml
+    skipHooks: true

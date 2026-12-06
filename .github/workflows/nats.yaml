@@ -51,5 +51,5 @@ jobs:
         working-directory: nats
         run: |-
           kustomize build --enable-helm . > nats.yaml
-          kubectl apply --server-side -f nats.yaml
+          kubectl apply --server-side -n $NAMESPACE -f nats.yaml
           kubectl get pods,svc -n $NAMESPACE
