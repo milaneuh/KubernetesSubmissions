@@ -6,7 +6,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 env:
@@ -36,17 +36,7 @@ jobs:
       - name: 'Set up Cloud SDK'
         uses: google-github-actions/setup-gcloud@v3
 
-      - name: 'Use gcloud CLI'
-        run: gcloud info
-
       - run: gcloud --quiet auth configure-docker $REGISTRY
-
-      - name: 'Get GKE credentials'
-        uses: 'google-github-actions/get-gke-credentials@v3'
-        with:
-          cluster_name: '${{ env.GKE_CLUSTER }}'
-          project_id: '${{ env.PROJECT_ID }}'
-          location: '${{ env.GKE_ZONE }}'
 
       - name: 'Form the image names'
         run: |-
@@ -70,13 +60,17 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Deploy
+      - name: Update image tags
         working-directory: the_project
         run: |-
-          kustomize edit set namespace $NAMESPACE
-          kustomize edit set image TODO_APP/BROADCASTER=$BROADCASTER_IMAGE TODO_APP/WEB=$WEB_IMAGE TODO_APP/BACKEND=$BACKEND_IMAGE
-          kustomize build . | kubectl apply -f -
-          kubectl rollout status deployment todo-app -n $NAMESPACE
-          kubectl rollout status deployment todo-backend -n $NAMESPACE
-          kubectl rollout status deployment todo-broadcaster -n $NAMESPACE
-          kubectl get services -o wide -n $NAMESPACE
+          kustomize edit set image \
+            TODO_APP/WEB=$WEB_IMAGE \
+            TODO_APP/BACKEND=$BACKEND_IMAGE \
+            TODO_APP/BROADCASTER=$BROADCASTER_IMAGE
+      - name: Commit
+        run: |-
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add the_project/kustomization.yaml
+          git commit -m "Update the_project images to $GITHUB_SHA"
+          git push

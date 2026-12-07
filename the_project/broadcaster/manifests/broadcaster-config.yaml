@@ -2,7 +2,6 @@ apiVersion: cloud.google.com/v1
 kind: BackendConfig
 metadata:
   name: todo-broadcaster-bc
-  namespace: NAMESPACE
 spec:
   healthCheck:
     type: HTTP

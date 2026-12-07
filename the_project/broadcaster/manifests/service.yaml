@@ -4,7 +4,6 @@ metadata:
   name: todo-broadcaster-svc
   annotations:
     cloud.google.com/backend-config: '{"default": "todo-broadcaster-bc"}'
-  namespace: NAMESPACE
 spec:
   type: ClusterIP
   selector:
