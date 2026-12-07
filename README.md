@@ -57,6 +57,7 @@ Each exercise has a GitHub release tagged with its number (e.g. `1.1`). Each lin
 - [4.4.](https://github.com/milaneuh/KubernetesSubmissions/tree/4.4)
 - [4.5.](https://github.com/milaneuh/KubernetesSubmissions/tree/4.5)
 - [4.6.](https://github.com/milaneuh/KubernetesSubmissions/tree/4.6)
+- [4.7.](https://github.com/milaneuh/KubernetesSubmissions/tree/4.7)
 
 ### DBaaS VS DIY
 #### DBaaS
