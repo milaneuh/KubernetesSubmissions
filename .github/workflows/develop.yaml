@@ -1,26 +1,22 @@
-name: Release application
+name: Release staging
 
 on:
   push:
     branches:
-      - develop
+      - main
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 env:
   PROJECT_ID: ${{ secrets.GKE_PROJECT }}
-  GKE_CLUSTER: dwk-cluster
-  GKE_ZONE: europe-north1-b
   REGISTRY: europe-north1-docker.pkg.dev
   REPOSITORY: my-repository
-  BRANCH: ${{ github.ref_name }}
-  NAMESPACE: develop
 
 jobs:
   build-publish-deploy:
-    name: Build, Publish and Deploy
+    name: Build, Publish and Update Staging
     runs-on: ubuntu-latest
     environment: develop
 
@@ -36,23 +32,13 @@ jobs:
       - name: 'Set up Cloud SDK'
         uses: google-github-actions/setup-gcloud@v3
 
-      - name: 'Use gcloud CLI'
-        run: gcloud info
-
       - run: gcloud --quiet auth configure-docker $REGISTRY
-
-      - name: 'Get GKE credentials'
-        uses: 'google-github-actions/get-gke-credentials@v3'
-        with:
-          cluster_name: '${{ env.GKE_CLUSTER }}'
-          project_id: '${{ env.PROJECT_ID }}'
-          location: '${{ env.GKE_ZONE }}'
 
       - name: 'Form the image names'
         run: |-
-          echo "WEB_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
-          echo "BACKEND_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
-          echo "BROADCASTER_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/broadcaster:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "WEB_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:staging-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "BACKEND_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:staging-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "BROADCASTER_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/broadcaster:staging-$GITHUB_SHA" >> $GITHUB_ENV
 
       - name: Build
         run: |-
@@ -69,13 +55,18 @@ jobs:
       - name: Set up Kustomize
         uses: imranismail/setup-kustomize@v3
 
-      - name: Deploy
-        working-directory: the_project
+      - name: Update image tags
+        working-directory: the_project/overlays/staging
         run: |-
-          kustomize edit set namespace $NAMESPACE
-          kustomize edit set image TODO_APP/BROADCASTER=$BROADCASTER_IMAGE TODO_APP/WEB=$WEB_IMAGE TODO_APP/BACKEND=$BACKEND_IMAGE
-          kustomize build . | kubectl apply -f -
-          kubectl rollout status deployment todo-app -n $NAMESPACE
-          kubectl rollout status deployment todo-backend -n $NAMESPACE
-          kubectl rollout status deployment todo-broadcaster -n $NAMESPACE
-          kubectl get services -o wide -n $NAMESPACE
+          kustomize edit set image \
+            TODO_APP/WEB=$WEB_IMAGE \
+            TODO_APP/BACKEND=$BACKEND_IMAGE \
+            TODO_APP/BROADCASTER=$BROADCASTER_IMAGE
+
+      - name: Commit
+        run: |-
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add the_project/overlays/staging/kustomization.yaml
+          git commit -m "Update staging images to $GITHUB_SHA"
+          git push origin main

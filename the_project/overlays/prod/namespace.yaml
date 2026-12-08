@@ -5,4 +5,4 @@ metadata:
   labels:
     team: project
   annotations:
-    description: "Namespace for the todo app project."
+    description: "Production namespace for the todo app project."

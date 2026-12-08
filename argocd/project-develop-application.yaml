@@ -7,11 +7,11 @@ spec:
   project: project-develop
   source:
     repoURL: https://github.com/milaneuh/KubernetesSubmissions.git
-    targetRevision: develop
-    path: the_project/
+    targetRevision: main
+    path: the_project/overlays/staging
   destination:
     server: https://kubernetes.default.svc
-    namespace: develop
+    namespace: staging
   syncPolicy:
     automated:
       prune: true

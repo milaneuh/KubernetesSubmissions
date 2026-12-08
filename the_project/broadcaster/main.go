@@ -49,12 +49,13 @@ func main() {
 	}
 	defer nc.Drain()
 
-	if _, err := nc.QueueSubscribe("todo.*", "broadcasters", app.nats); err != nil {
-		slog.Error("could not subscribe to nats", "err", err.Error())
+	subject := os.Getenv("NATS_SUBJECT_PREFIX") + "todo.*"
+	if _, err := nc.QueueSubscribe(subject, "broadcasters", app.nats); err != nil {
+		slog.Error("could not subscribe to nats", "subject", subject, "err", err.Error())
 		panic(err.Error())
 	}
 
-	slog.Info("server started", "port", port)
+	slog.Info("server started", "port", port, "subject", subject)
 	err = http.ListenAndServe(":"+port, mux)
 	if err != nil {
 		slog.Error("could not start the server", "err", err.Error())

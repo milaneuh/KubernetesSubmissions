@@ -2,8 +2,8 @@ name: Release application
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - '*'
 
 permissions:
   contents: write
@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: google-github-actions/auth@v3
         with:
@@ -61,16 +63,18 @@ jobs:
         uses: imranismail/setup-kustomize@v3
 
       - name: Update image tags
-        working-directory: the_project
+        working-directory: the_project/overlays/prod
         run: |-
+          git checkout -B main origin/main
           kustomize edit set image \
             TODO_APP/WEB=$WEB_IMAGE \
             TODO_APP/BACKEND=$BACKEND_IMAGE \
             TODO_APP/BROADCASTER=$BROADCASTER_IMAGE
+
       - name: Commit
         run: |-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add the_project/kustomization.yaml
-          git commit -m "Update the_project images to $GITHUB_SHA"
-          git push
+          git add the_project/overlays/prod/kustomization.yaml
+          git commit -m "Update prod images to $BRANCH ($GITHUB_SHA)"
+          git push origin main

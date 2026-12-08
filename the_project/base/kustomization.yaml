@@ -1,0 +1,28 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ./common/service-account.yaml
+  - ./common/todo-app-persistentvolumeclaim.yaml
+  - ./broadcaster/config-map.yaml
+  - ./broadcaster/broadcaster-config.yaml
+  - ./broadcaster/service.yaml
+  - ./broadcaster/deployment.yaml
+  - ./todo_backend/config-map.yaml
+  - ./todo_backend/postgres.yaml
+  - ./todo_backend/backend-config.yaml
+  - ./todo_backend/service.yaml
+  - ./todo_backend/deployment.yaml
+  - ./todo_backend/batch.yaml
+  - ./todo_backend/backup.yaml
+  - ./todo_app/config-map.yaml
+  - ./todo_app/backend-config.yaml
+  - ./todo_app/service.yaml
+  - ./todo_app/deployment.yaml
+  - ./common/ingress.yaml
+images:
+  - name: TODO_APP/BATCH
+    newName: curlimages/curl:8.11.0
+  - name: TODO_APP/POSTGRES
+    newName: postgres:14.5
+  - name: TODO_APP/GCLOUD
+    newName: google/cloud-sdk:593.0.0-slim

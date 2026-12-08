@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/milaneuh/KubernetesSubmissions.git
     targetRevision: main
-    path: the_project/
+    path: the_project/overlays/prod
   destination:
     server: https://kubernetes.default.svc
     namespace: project

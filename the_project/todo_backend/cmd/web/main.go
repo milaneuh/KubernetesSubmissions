@@ -59,7 +59,7 @@ func main() {
 
 	app := &application{
 		logger: logger,
-		todos:  todo.New(db.New(pool), nc),
+		todos:  todo.New(db.New(pool), nc, os.Getenv("NATS_SUBJECT_PREFIX")),
 	}
 
 	mux := http.NewServeMux()

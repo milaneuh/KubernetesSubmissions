@@ -1,0 +1,71 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: staging
+resources:
+  - ./namespace.yaml
+  - ../../base
+patches:
+  # In staging, broadcaster only logs messages and does not forward externally.
+  - patch: |-
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: todo-broadcaster-cm
+      data:
+        webhook-url: ""
+  # Isolate staging NATS traffic from production on the shared NATS server.
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: todo-backend
+      spec:
+        template:
+          spec:
+            containers:
+              - name: todo-backend
+                env:
+                  - name: NATS_SUBJECT_PREFIX
+                    value: "staging."
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: todo-broadcaster
+      spec:
+        template:
+          spec:
+            containers:
+              - name: todo-broadcaster
+                env:
+                  - name: NATS_SUBJECT_PREFIX
+                    value: "staging."
+  # In staging, database is not backed up.
+  - patch: |-
+      $patch: delete
+      apiVersion: batch/v1
+      kind: CronJob
+      metadata:
+        name: todo-backup-cj
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ConfigMap
+      metadata:
+        name: todo-backup-cm
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: ServiceAccount
+      metadata:
+        name: project-backup-ksa
+images:
+  - name: TODO_APP/WEB
+    newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/todo-app
+    newTag: main-1c19ca9feef1b6a65866b6041a6347bd62eee6c4
+  - name: TODO_APP/BACKEND
+    newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/todo-backend
+    newTag: main-1c19ca9feef1b6a65866b6041a6347bd62eee6c4
+  - name: TODO_APP/BROADCASTER
+    newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/broadcaster
+    newTag: main-1c19ca9feef1b6a65866b6041a6347bd62eee6c4

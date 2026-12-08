@@ -25,12 +25,13 @@ type Todo struct {
 }
 
 type Module struct {
-	queries *db.Queries
-	nc      *nats.Conn
+	queries       *db.Queries
+	nc            *nats.Conn
+	subjectPrefix string
 }
 
-func New(queries *db.Queries, nc *nats.Conn) *Module {
-	return &Module{queries: queries, nc: nc}
+func New(queries *db.Queries, nc *nats.Conn, subjectPrefix string) *Module {
+	return &Module{queries: queries, nc: nc, subjectPrefix: subjectPrefix}
 }
 
 func (m *Module) CreateTodo(ctx context.Context, todo string) error {
@@ -43,7 +44,7 @@ func (m *Module) CreateTodo(ctx context.Context, todo string) error {
 		return err
 	}
 
-	return m.publish("todo.create", fmt.Sprintf("todo %q was created.", todo))
+	return m.publish(m.subjectPrefix+"todo.create", fmt.Sprintf("todo %q was created.", todo))
 }
 
 func (m *Module) ListTodos(ctx context.Context) ([]Todo, error) {
@@ -68,7 +69,7 @@ func (m *Module) MarkTodoDone(ctx context.Context, id int64) error {
 		return ErrTodoNotFound
 	}
 
-	return m.publish("todo.update", fmt.Sprintf("todo %d was marked as done.", id))
+	return m.publish(m.subjectPrefix+"todo.update", fmt.Sprintf("todo %d was marked as done.", id))
 }
 
 type message struct {
