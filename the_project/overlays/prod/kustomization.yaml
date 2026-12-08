@@ -2,15 +2,15 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: project
 resources:
-  - ./namespace.yaml
-  - ../../base
+- ./namespace.yaml
+- ../../base
 images:
-  - name: TODO_APP/WEB
-    newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/todo-app
-    newTag: main-1c19ca9feef1b6a65866b6041a6347bd62eee6c4
-  - name: TODO_APP/BACKEND
-    newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/todo-backend
-    newTag: main-1c19ca9feef1b6a65866b6041a6347bd62eee6c4
-  - name: TODO_APP/BROADCASTER
-    newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/broadcaster
-    newTag: main-1c19ca9feef1b6a65866b6041a6347bd62eee6c4
+- name: TODO_APP/BACKEND
+  newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/todo-backend
+  newTag: 4.9-dba14ecb2cf8a43e1aa3dfaaa1d5b271834c1bb9
+- name: TODO_APP/BROADCASTER
+  newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/broadcaster
+  newTag: 4.9-dba14ecb2cf8a43e1aa3dfaaa1d5b271834c1bb9
+- name: TODO_APP/WEB
+  newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/todo-app
+  newTag: 4.9-dba14ecb2cf8a43e1aa3dfaaa1d5b271834c1bb9
