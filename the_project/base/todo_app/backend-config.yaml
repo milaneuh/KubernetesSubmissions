@@ -1,9 +1,0 @@
-apiVersion: cloud.google.com/v1
-kind: BackendConfig
-metadata:
-  name: todo-app-bc
-spec:
-  healthCheck:
-    type: HTTP
-    requestPath: /healthz
-    port: 3000

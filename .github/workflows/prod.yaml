@@ -6,29 +6,32 @@ on:
       - '*'
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 env:
   PROJECT_ID: ${{ secrets.GKE_PROJECT }}
-  GKE_CLUSTER: dwk-cluster
-  GKE_ZONE: europe-north1-b
   REGISTRY: europe-north1-docker.pkg.dev
   REPOSITORY: my-repository
-  BRANCH: ${{ github.ref_name }}
-  NAMESPACE: project
+  TAG: ${{ github.ref_name }}
 
 jobs:
   build-publish-deploy:
-    name: Build, Publish and Deploy
+    name: Build, Publish and Update Prod
     runs-on: ubuntu-latest
     environment: prod
 
     steps:
-      - name: Checkout
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Checkout config repo
         uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          repository: milaneuh/KubernetesSubmissions-config
+          ref: main
+          path: config-repo
+          ssh-key: ${{ secrets.CONFIG_REPO_DEPLOY_KEY }}
 
       - uses: google-github-actions/auth@v3
         with:
@@ -42,10 +45,9 @@ jobs:
 
       - name: 'Form the image names'
         run: |-
-          echo "WEB_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
-          echo "BACKEND_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
-          echo "BROADCASTER_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/broadcaster:$BRANCH-$GITHUB_SHA" >> $GITHUB_ENV
-          echo "NAMESPACE=$NAMESPACE"
+          echo "WEB_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-app:$TAG-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "BACKEND_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/todo-backend:$TAG-$GITHUB_SHA" >> $GITHUB_ENV
+          echo "BROADCASTER_IMAGE=$REGISTRY/$PROJECT_ID/$REPOSITORY/broadcaster:$TAG-$GITHUB_SHA" >> $GITHUB_ENV
 
       - name: Build
         run: |-
@@ -63,18 +65,18 @@ jobs:
         uses: imranismail/setup-kustomize@v3
 
       - name: Update image tags
-        working-directory: the_project/overlays/prod
+        working-directory: config-repo/overlays/prod
         run: |-
-          git checkout -B main origin/main
           kustomize edit set image \
             TODO_APP/WEB=$WEB_IMAGE \
             TODO_APP/BACKEND=$BACKEND_IMAGE \
             TODO_APP/BROADCASTER=$BROADCASTER_IMAGE
 
-      - name: Commit
+      - name: Commit to config repo
+        working-directory: config-repo
         run: |-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add the_project/overlays/prod/kustomization.yaml
-          git commit -m "Update prod images to $BRANCH ($GITHUB_SHA)"
+          git add overlays/prod/kustomization.yaml
+          git commit -m "Update prod images to $TAG ($GITHUB_SHA)"
           git push origin main

@@ -6,9 +6,9 @@ metadata:
 spec:
   project: project-prod
   source:
-    repoURL: https://github.com/milaneuh/KubernetesSubmissions.git
+    repoURL: https://github.com/milaneuh/KubernetesSubmissions-config.git
     targetRevision: main
-    path: the_project/overlays/prod
+    path: overlays/prod
   destination:
     server: https://kubernetes.default.svc
     namespace: project
