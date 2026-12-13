@@ -62,6 +62,10 @@ Each exercise has a GitHub release tagged with its number (e.g. `1.1`). Each lin
 - [4.9.](https://github.com/milaneuh/KubernetesSubmissions/tree/4.9)
 - [4.10.](https://github.com/milaneuh/KubernetesSubmissions/tree/4.10) ([config repo](https://github.com/milaneuh/KubernetesSubmissions-config))
 
+### Chapter 6 — Beyond Kubernetes
+
+- [5.1.](https://github.com/milaneuh/KubernetesSubmissions/tree/5.1)
+
 ### DBaaS VS DIY
 #### DBaaS
 Database as a service (DBaaS) offers a simple database solution, where the cloud provider handles all of the infrastructure work regarding the database.

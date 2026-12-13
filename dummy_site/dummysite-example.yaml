@@ -1,0 +1,14 @@
+apiVersion: stable.dwk/v1
+kind: DummySite
+metadata:
+  name: example-site
+spec:
+  website_url: "https://example.com/"
+---
+# Second test from Exercise 5.1 (uncomment or apply to test a complex page):
+# apiVersion: stable.dwk/v1
+# kind: DummySite
+# metadata:
+#   name: wiki-site
+# spec:
+#   website_url: "https://en.wikipedia.org/wiki/Kubernetes"
