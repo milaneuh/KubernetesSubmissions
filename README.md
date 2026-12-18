@@ -65,6 +65,7 @@ Each exercise has a GitHub release tagged with its number (e.g. `1.1`). Each lin
 ### Chapter 6 — Beyond Kubernetes
 
 - [5.1.](https://github.com/milaneuh/KubernetesSubmissions/tree/5.1)
+- [5.2.](https://github.com/milaneuh/KubernetesSubmissions/tree/5.2)
 
 ### DBaaS VS DIY
 #### DBaaS
