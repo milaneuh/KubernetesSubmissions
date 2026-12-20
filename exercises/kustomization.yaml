@@ -16,7 +16,7 @@ resources:
 images:
 - name: m17an/hashgen
   newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/hashgen
-  newTag: main-7da3107d6e4a1c8cb6ccfb9489a0aa819b928bdd
+  newTag: main-659dd0db9acaf442a4e81aee969b85099bed257e
 - name: m17an/pingpong
   newName: europe-north1-docker.pkg.dev/dwk-gke-513717/my-repository/pingpong
-  newTag: main-7da3107d6e4a1c8cb6ccfb9489a0aa819b928bdd
+  newTag: main-659dd0db9acaf442a4e81aee969b85099bed257e
