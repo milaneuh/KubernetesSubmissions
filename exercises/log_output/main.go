@@ -66,6 +66,25 @@ func fetchPongs() (string, error) {
 	return strings.TrimSpace(string(body)), nil
 }
 
+func fetchGreeter() (string, error) {
+	client := http.Client{Timeout: 2 * time.Second}
+	resp, err := client.Get("http://greeter-svc:2345")
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("greeter returned %s", resp.Status)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return "", err
+	}
+	return strings.TrimSpace(string(body)), nil
+}
+
 func healthz(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("OK\n"))
@@ -92,9 +111,15 @@ func HashHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	greeter, err := fetchGreeter()
+	if err != nil {
+		log.Println(err)
+		greeter = "Could not connect to greeter."
+	}
+
 	message := os.Getenv("MESSAGE")
 	w.WriteHeader(http.StatusOK)
-	w.Write([]byte("file content: " + string(file_content) + "\nenv variable: MESSAGE=" + message + "\n" + strings.TrimSpace(string(log_v)) + ".\nPing / Pongs: " + pongs + "\n"))
+	w.Write([]byte("file content: " + string(file_content) + "\nenv variable: MESSAGE=" + message + "\n" + strings.TrimSpace(string(log_v)) + ".\nPing / Pongs: " + pongs + "\nGreetings: " + greeter))
 }
 
 func PeriodicallyPrintHash(hash string) {

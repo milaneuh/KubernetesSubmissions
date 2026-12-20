@@ -27,13 +27,15 @@ spec:
               path: "file-content"
       containers:
         - name: hashgenerator-writer
-          image: m17an/hashgen:v9
+          image: m17an/hashgen:v10
+          imagePullPolicy: IfNotPresent
           volumeMounts:
             - name: shared-image
               mountPath: /usr/src/app/files
               subPath: image-claim
         - name: hashgenerator-reader
-          image: m17an/hashgen:v9
+          image: m17an/hashgen:v10
+          imagePullPolicy: IfNotPresent
           env:
             - name: PORT
               valueFrom:

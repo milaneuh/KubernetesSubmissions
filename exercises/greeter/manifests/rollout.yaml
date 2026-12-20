@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: greeter-rol
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greeter
+  strategy:
+    canary:
+      steps:
+        - setWeight: 25
+        - pause: {duration: 1m}
+        - analysis:
+            templates:
+                - templateName: greeter-cpu-at
+  template:
+    metadata:
+      labels:
+        app: greeter
+    spec:
+      containers:
+        - name: greeter
+          image: m17an/greeter:v1
+          env:
+            - name: VERSION
+              value: "1"
+            - name: PORT
+              value: "3020"
+            - name: DATABASE_URL
+              value: "postgres://postgres:$(POSTGRES_PASSWORD)@pingp-psql-svc:5432/postgres?sslmode=disable"
+          ports:
+            - name: http
+              containerPort: 3020
+          readinessProbe:
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            httpGet:
+               path: /health
+               port: http

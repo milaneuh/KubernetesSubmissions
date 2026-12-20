@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-dep-v1
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greeter
+      version: v1
+  template:
+    metadata:
+      labels:
+        app: greeter
+        version: v1
+    spec:
+      containers:
+        - name: greeter
+          image: m17an/greeter:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: VERSION
+              value: "1"
+            - name: PORT
+              value: "3020"
+          ports:
+            - name: http
+              containerPort: 3020
+          readinessProbe:
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            httpGet:
+              path: /health
+              port: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-dep-v2
+  namespace: exercises
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: greeter
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: greeter
+        version: v2
+    spec:
+      containers:
+        - name: greeter
+          image: m17an/greeter:v1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: VERSION
+              value: "2"
+            - name: PORT
+              value: "3020"
+          ports:
+            - name: http
+              containerPort: 3020
+          readinessProbe:
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            httpGet:
+              path: /health
+              port: http
