@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  creationTimestamp: null
+  labels:
+    app: wikipedia
+  name: wikipedia
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wikipedia
+  strategy: {}
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: wikipedia
+    spec:
+      volumes:
+        - name: www
+          emptyDir: {}
+      initContainers:
+        - name: init-wikipedia
+          image: curlimages/curl:latest
+          volumeMounts:
+            - name: www
+              mountPath: /www
+          command: ['sh', '-c', 'echo "Fetching the html..."; curl -fsSL -A "KubernetesSubmission-Ex5.4/1.10" "https://en.wikipedia.org/wiki/Kubernetes" > /www/index.html.tmp && echo "Finished fetching the html, renaming the file ..." && mv /www/index.html.tmp /www/index.html && echo "File moved."']
+        - name: sidecar-wikipedia
+          image: curlimages/curl:latest
+          restartPolicy: Always
+          volumeMounts:
+            - name: www
+              mountPath: /www
+          command: ['sh', '-c', 'while true; do DELAY=$(shuf -i 300-900 -n 1); echo "Sleeping for $DELAY seconds ..."; sleep $DELAY; echo "Finished sleeping, fetching the html..."; curl -fsSL -A "KubernetesSubmission-Ex5.4/1.10" "https://en.wikipedia.org/wiki/Special:Random" > /www/index.html.tmp && echo "Finished fetching the html, renaming the file ..." && mv /www/index.html.tmp /www/index.html && echo "File moved."; done']
+      containers:
+      - image: nginx:alpine
+        name: nginx
+        volumeMounts:
+          - name: www
+            mountPath: /usr/share/nginx/html
+        ports:
+        - containerPort: 80
+        resources: {}
+
+status: {}
